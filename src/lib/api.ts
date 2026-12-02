@@ -90,7 +90,7 @@ export async function uploadToS3(u: UploadUrl, file: File): Promise<void> {
   try {
     res = await fetch(u.upload_url, { method: "PUT", headers: u.required_headers, body: file });
   } catch {
-    throw new ApiError(0, "Upload to storage was blocked. The S3 bucket needs a CORS rule for this site (see web/README.md).");
+    throw new ApiError(0, "Upload to storage was blocked. The S3 bucket needs a CORS rule for this site (see setup/s3/README.md in Threadline-AI-Agent).");
   }
   if (!res.ok) throw new ApiError(res.status, `Upload failed (${res.status})`);
 }
@@ -139,3 +139,12 @@ export const me = {
 
 export const emptyAttributes = (): Attributes =>
   ({ colors: [], material: null, pattern: null, style: [], formality: null, seasons: [] });
+
+/** Form values from an AI suggestion (blank where there is none), for the add and match review steps. */
+export function fieldsFromSuggestion(s: Suggestion | null, { withDescription = true } = {}): ItemFields {
+  return {
+    category: s?.category || "", type: s?.type || "", name: s?.name || "",
+    description: withDescription ? s?.description || null : null,
+    attributes: { ...emptyAttributes(), ...(s?.attributes || {}) },
+  };
+}

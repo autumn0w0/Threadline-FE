@@ -1,12 +1,12 @@
 // Match a found item (PRD 6.3, FR-08): photo -> AI details -> confirm -> outfits from the closet.
 import { Link } from "react-router";
 import { useState } from "react";
-import { emptyAttributes, match, outfits as outfitApi, uploadToS3, type FoundItem, type ItemFields, type Recommendation } from "@/lib/api";
+import { fieldsFromSuggestion, match, outfits as outfitApi, uploadToS3, type FoundItem, type ItemFields, type Recommendation } from "@/lib/api";
 import { ItemForm } from "@/components/ItemForm";
 import { RecommendationView } from "@/components/OutfitCard";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { checkPhoto } from "@/lib/photo";
-import { Button, Card, ErrorBox, Field, Title, inputCls } from "@/components/ui";
+import { Button, Card, ErrorBox, Field, Title, Working, inputCls } from "@/components/ui";
 
 type Step =
   | { kind: "pick" } | { kind: "working"; label: string }
@@ -76,12 +76,12 @@ export default function MatchPage() {
       </Title>
       <ErrorBox error={error} />
       {step.kind === "pick" && <PhotoPicker label="Photo or screenshot of the item" onPick={onPick} />}
-      {step.kind === "working" && <Card><p className="animate-pulse text-center text-sm">{step.label}</p></Card>}
+      {step.kind === "working" && <Working label={step.label} />}
       {step.kind === "confirm" && (
         <Card>
           <img src={step.preview} alt="The item you found" className="mb-4 max-h-64 w-full rounded-xl object-contain" />
           <p className="mb-3 text-sm text-muted">Check the important details before we match it.</p>
-          <ItemForm initial={fromFound(step.found)} unsure={step.found.suggestion?.low_confidence_fields || []}
+          <ItemForm initial={fieldsFromSuggestion(step.found.suggestion, { withDescription: false })} unsure={step.found.suggestion?.low_confidence_fields || []}
                     submitLabel="Find outfits" busy={busy} onSubmit={confirm}>
             <Field label="What for? (optional)">
               <input className={inputCls} maxLength={1000} placeholder="e.g. would this work for the office?" value={message}
@@ -112,10 +112,4 @@ export default function MatchPage() {
       )}
     </>
   );
-}
-
-function fromFound(f: FoundItem): ItemFields {
-  const s = f.suggestion;
-  return { category: s?.category || "", type: s?.type || "", name: s?.name || "", description: null,
-           attributes: { ...emptyAttributes(), ...(s?.attributes || {}) } };
 }

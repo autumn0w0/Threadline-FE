@@ -24,6 +24,11 @@ export function Button({ kind = "primary", busy, className = "", children, disab
   );
 }
 
+/** Placeholder card while a step runs ("Uploading photo…"). */
+export function Working({ label }: { label: string }) {
+  return <Card><p className="animate-pulse text-center text-sm">{label}</p></Card>;
+}
+
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <section className={`rounded-2xl border border-line bg-card p-4 ${className}`}>{children}</section>;
 }
