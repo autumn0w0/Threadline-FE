@@ -10,7 +10,8 @@ export type Attributes = {
 };
 export type ItemFields = { category: string; type: string; name?: string | null; description?: string | null; attributes: Attributes };
 export type Suggestion = ItemFields & {
-  is_garment: boolean; category: string | null; type: string | null;
+  is_garment: boolean; image_kind?: "photo" | "product_screenshot" | "drawing" | "document" | "other" | null;
+  category: string | null; type: string | null;
   confidence: Record<string, number>; low_confidence_fields: string[];
 };
 export type UploadUrl = { item_id: string; image_ref: string; upload_url: string; expires_in: number; required_headers: Record<string, string> };

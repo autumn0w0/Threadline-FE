@@ -1,7 +1,7 @@
 // Add a garment (PRD 6.1): upload-url -> PUT to S3 -> AI analysis -> review -> save.
 import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import { closet, fieldsFromSuggestion, uploadToS3, type ItemFields, type Suggestion, type UploadUrl } from "@/lib/api";
+import { ApiError, closet, fieldsFromSuggestion, uploadToS3, type ItemFields, type Suggestion, type UploadUrl } from "@/lib/api";
 import { ItemForm } from "@/components/ItemForm";
 import { PhotoPicker } from "@/components/PhotoPicker";
 import { checkPhoto } from "@/lib/photo";
@@ -35,8 +35,10 @@ export default function AddItemPage() {
       }
       setStep({ kind: "review", up, preview, suggestion });
     } catch (e) {
-      // the photo is uploaded but the analysis failed: let the user fill the details in by hand
-      if (up && uploaded) {
+      // 422 = the photo was rejected (not clothing, a drawing, a document): the API deleted it,
+      // so it can't be saved by hand either. Any other failure after the upload: fill in by hand.
+      const rejected = e instanceof ApiError && e.status === 422;
+      if (up && uploaded && !rejected) {
         setError(`${(e as Error).message} You can enter the details yourself.`);
         setStep({ kind: "review", up, preview, suggestion: null });
       } else {
